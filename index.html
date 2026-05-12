@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aktivitäten-Umsatz-Kalkulator – Kühneweg & Partner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:#f7f6f3;color:#1a1a1a;padding:20px 16px;min-height:100vh}
+  .card{background:#fff;border-radius:14px;padding:20px;max-width:960px;margin:0 auto;border:1px solid #e0dfd8;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+  .slabel{font-size:9px;font-weight:700;color:#b0afaa;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+  .divider{height:1px;background:#f0efe9;margin:12px 0}
+
+  /* Header */
+  .header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+  h1{font-size:15px;font-weight:700;color:#1a1a1a}
+  .subtitle{font-size:11px;color:#b0afaa;margin-bottom:14px;font-weight:500}
+  .reset-btn{font-size:10px;font-weight:600;color:#b0afaa;background:none;border:1px solid #e0dfd8;border-radius:5px;padding:3px 8px;cursor:pointer;transition:all .15s;font-family:inherit}
+  .reset-btn:hover{color:#c62828;border-color:#ef9a9a;background:#ffebee}
+
+  /* Top bar: revenue + arbeitstage side by side */
+  .top-bar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;margin-bottom:12px}
+  @media(max-width:640px){.top-bar{grid-template-columns:1fr}}
+
+  /* Revenue card */
+  .rev-card{border:1px solid #e0dfd8;border-radius:10px;overflow:hidden}
+  .rev-section{padding:9px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rev-section-betrieb{background:#f4fbf8;border-bottom:1px solid #e0dfd8}
+  .rev-section-ggf{background:#f5f0fb;border-bottom:1px solid #e0dfd8}
+  .rev-section-result{background:#f7f6f3;justify-content:space-between}
+  .ggf-quote-row{display:flex;align-items:center;gap:7px;padding:7px 12px;background:#f5f0fb;border-bottom:1px solid #e0dfd8;flex-wrap:wrap}
+  .rev-tag{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 7px;border-radius:20px;white-space:nowrap;flex-shrink:0;align-self:center}
+  .rev-tag-betrieb{background:#d0ede3;color:#0a4d35}
+  .rev-tag-ggf{background:#ddd4f5;color:#4a2080}
+  .rev-group{display:flex;flex-direction:column;gap:1px}
+  .rev-group-label{font-size:8px;font-weight:600;color:#b0afaa;text-transform:uppercase;letter-spacing:.04em}
+  .rev-input{border:1px solid #d8d7d0;border-radius:5px;padding:4px 7px;font-size:12px;font-weight:600;text-align:right;background:#fff;color:#1a1a1a;outline:none;transition:border-color .15s;font-family:inherit}
+  .rev-input:focus{border-color:#0f6e56}
+  .rev-input-sm{width:60px}
+  .rev-input-md{width:72px}
+  .rev-input-xs{width:50px}
+  .rev-op{font-size:14px;color:#c0bfba;font-weight:400;align-self:flex-end;padding-bottom:2px;flex-shrink:0}
+  .rev-sub-result{font-size:12px;font-weight:700;white-space:nowrap;align-self:center;flex-shrink:0}
+  .rev-sub-result-betrieb{color:#0a4d35}
+  .rev-sub-result-ggf{color:#4a2080}
+  .ggf-quote-label{font-size:10px;font-weight:600;color:#4a2080}
+  .ggf-quote-note{font-size:10px;color:#7b5cb0;font-weight:500}
+  .rev-result-group{display:flex;flex-direction:column;gap:0px}
+  .rev-result-label{font-size:8px;font-weight:700;color:#b0afaa;text-transform:uppercase;letter-spacing:.06em}
+  .rev-result-val{font-size:17px;font-weight:800;color:#0f6e56;line-height:1.1}
+  .rev-breakdown{font-size:9px;color:#b0afaa;font-weight:500;margin-top:1px}
+
+  /* Arbeitstage */
+  .days-box{background:#f7f6f3;border:1px solid #e0dfd8;border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:5px;white-space:nowrap}
+  .days-row{display:flex;align-items:center;gap:6px}
+  .days-input{width:52px;border:1px solid #d8d7d0;border-radius:5px;padding:4px 7px;font-size:12px;font-weight:600;text-align:right;background:#fff;outline:none;transition:border-color .15s;font-family:inherit}
+  .days-input:focus{border-color:#0f6e56}
+  .days-unit{font-size:11px;color:#9b9a97;font-weight:500}
+
+  /* Channel cards */
+  .cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  @media(max-width:620px){.cols3{grid-template-columns:1fr}.cols2{grid-template-columns:1fr!important}}
+  .ch-card{border-radius:9px;padding:10px 12px}
+  .ch-title{font-size:12px;font-weight:700;margin-bottom:8px}
+  .ch-field{margin-bottom:6px}
+  .ch-field-label{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.6;margin-bottom:2px}
+  .ch-field-hint{font-size:8px;opacity:.45;line-height:1.3;margin-bottom:3px;font-weight:500}
+  .ch-input-row{display:flex;align-items:center;gap:5px}
+  .ch-input{width:68px;border:1px solid rgba(0,0,0,0.18);border-radius:5px;padding:4px 7px;font-size:13px;font-weight:600;text-align:right;background:rgba(255,255,255,.75);outline:none;transition:border-color .15s;font-family:inherit}
+  .ch-input:focus{background:#fff}
+  .ch-unit{font-size:10px;opacity:.65;font-weight:500}
+  .ch-result{font-size:10px;font-weight:600;margin-top:7px;padding-top:7px;border-top:1px solid rgba(0,0,0,0.08)}
+
+  /* Funnel + activities */
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+  .funnel-wrap{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+  .funnel-stage{display:flex;align-items:center;gap:6px}
+  .funnel-bar-wrap{flex:1;height:30px}
+  .funnel-bar{height:30px;border-radius:5px;display:flex;align-items:center;padding:0 9px;justify-content:space-between;transition:width .3s ease}
+  .funnel-label{font-size:10px;font-weight:700}
+  .funnel-num{font-size:10px;opacity:.65}
+  .funnel-conv{font-size:9px;color:#b0afaa;white-space:nowrap;min-width:32px;text-align:right}
+  .conv-table{width:100%;border-collapse:collapse}
+  .conv-table td{font-size:10px;padding:4px 2px;border-bottom:1px solid #f0efe9;color:#555;font-weight:500}
+  .conv-table td:first-child{color:#1a1a1a;font-weight:500;padding-right:5px}
+  .conv-table td:last-child{text-align:right;font-weight:700;min-width:30px;color:#1a1a1a}
+  .conv-table input[type=range]{width:60px;accent-color:#0f6e56}
+
+  /* Required activity cards */
+  .req-card{border-radius:7px;padding:7px 10px;margin-bottom:5px;border-width:1px;border-style:solid}
+  .req-header{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:2px}
+  .req-title{font-size:11px;font-weight:700}
+  .req-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0}
+  .req-compare{font-size:9px;font-weight:600;margin-top:3px;padding-top:3px;border-top:1px solid rgba(0,0,0,0.07)}
+
+  /* MRR panel */
+  .mrr-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media(max-width:520px){.mrr-panel{grid-template-columns:1fr}}
+  .mrr-box{border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow:hidden}
+  .mrr-box-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
+  .mrr-amount-row{display:flex;align-items:baseline;gap:3px;min-width:0}
+  .mrr-input-big{flex:1;min-width:0;width:0;border:none;background:transparent;font-size:32px;font-weight:800;line-height:1;letter-spacing:-.5px;color:inherit;outline:none;padding:0;font-family:inherit}
+  .mrr-input-big::placeholder{opacity:.25}
+  .mrr-currency{font-size:24px;font-weight:800;line-height:1;opacity:.65;font-family:inherit;flex-shrink:0}
+  .mrr-box-val{font-size:32px;font-weight:800;line-height:1;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mrr-box-sub{font-size:10px;opacity:.5;font-weight:500}
+  .mrr-gap-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:1px;width:fit-content}
+
+  /* Insight */
+  .insight{border-radius:8px;padding:8px 14px;margin-top:8px;font-size:10px;line-height:1.8;color:#666;background:#f7f6f3;border:1px solid #e0dfd8;font-weight:500}
+  .insight strong{color:#1a1a1a}
+
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header-row">
+    <h1>Aktivitäten-Umsatz-Kalkulator</h1>
+    <button class="reset-btn" onclick="resetAll()">Zurücksetzen</button>
+  </div>
+  <p class="subtitle">Kühneweg &amp; Partner · Werte werden automatisch gespeichert</p>
+
+  <!-- Top bar: revenue + arbeitstage -->
+  <div class="top-bar">
+
+    <div>
+      <div class="slabel">Ø Umsatz pro Kunde</div>
+      <div class="rev-card">
+
+        <div class="rev-section rev-section-betrieb">
+          <span class="rev-tag rev-tag-betrieb">Betrieb</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Mitarbeiter</span>
+            <input type="text" class="rev-input rev-input-sm" id="mitarbeiter" value="15" placeholder="0" oninput="fmtT(this);update()">
+          </div>
+          <span class="rev-op">×</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Einh./MA</span>
+            <input type="number" class="rev-input rev-input-sm" id="einh_ma" value="50" min="0" step="0.5" oninput="update()">
+          </div>
+          <span class="rev-op">×</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Grundprov. (€)</span>
+            <input type="number" class="rev-input rev-input-md" id="grundprov" value="8.10" min="0" step="0.05" oninput="update()">
+          </div>
+          <span class="rev-op">+</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Erfolgsprov. (€)</span>
+            <input type="number" class="rev-input rev-input-md" id="erfolgsprov" value="3.25" min="0" step="0.05" oninput="update()">
+          </div>
+          <span class="rev-op">=</span>
+          <span class="rev-sub-result rev-sub-result-betrieb" id="betrieb-rev">–</span>
+        </div>
+
+        <div class="rev-section rev-section-ggf">
+          <span class="rev-tag rev-tag-ggf">GGF</span>
+          <div class="rev-group">
+            <span class="rev-group-label">GGF/Betrieb</span>
+            <input type="number" class="rev-input rev-input-sm" id="ggf_anz" value="1" min="0" step="1" oninput="update()">
+          </div>
+          <span class="rev-op">×</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Einh./GGF</span>
+            <input type="number" class="rev-input rev-input-sm" id="ggf_einh" value="550" min="0" step="10" oninput="update()">
+          </div>
+          <span class="rev-op">×</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Grundprov. (€)</span>
+            <div class="rev-input rev-input-md" style="display:flex;align-items:center;justify-content:flex-end;background:#ede8f8;border-color:#c8b8ef;color:#4a2080;cursor:default;gap:3px;font-size:12px">
+              <span style="font-size:8px;opacity:.6">↑</span><span id="ggf_grundprov_val">8,10</span>
+            </div>
+          </div>
+          <span class="rev-op">+</span>
+          <div class="rev-group">
+            <span class="rev-group-label">Erfolgsprov. (€)</span>
+            <div class="rev-input rev-input-md" style="display:flex;align-items:center;justify-content:flex-end;background:#ede8f8;border-color:#c8b8ef;color:#4a2080;cursor:default;gap:3px;font-size:12px">
+              <span style="font-size:8px;opacity:.6">↑</span><span id="ggf_erfolgsprov_val">3,25</span>
+            </div>
+          </div>
+          <span class="rev-op">=</span>
+          <span class="rev-sub-result rev-sub-result-ggf" id="ggf-rev">–</span>
+        </div>
+
+        <div class="ggf-quote-row">
+          <span class="ggf-quote-label">GGF-Quote:</span>
+          <input type="number" class="rev-input rev-input-xs" id="ggf_quote" value="30" min="0" max="100" step="5" oninput="update()" style="border-color:#ddd4f5">
+          <span class="ggf-quote-label">% mit GGF-Versorgung</span>
+          <span class="ggf-quote-note" id="ggf-anteil">→ +0 € im Ø</span>
+        </div>
+
+        <div class="rev-section rev-section-result">
+          <div class="rev-result-group">
+            <span class="rev-result-label">Ø Umsatz / Kunde</span>
+            <span class="rev-result-val" id="avg-rev">–</span>
+            <span class="rev-breakdown" id="rev-breakdown">&nbsp;</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Arbeitstage + Bonus -->
+    <div>
+      <div class="slabel">Arbeitstage</div>
+      <div class="days-box">
+        <div class="days-row">
+          <input type="text" class="days-input" id="arbeitstage" value="20" placeholder="0" oninput="fmtT(this);update()">
+          <span class="days-unit">Tage/Mo</span>
+        </div>
+        <div style="height:1px;background:#e0dfd8;margin:6px 0"></div>
+        <div class="slabel" style="margin-bottom:4px">Existenzgründer-Bonus</div>
+        <div class="days-row">
+          <input type="text" class="days-input" id="bonus" value="500" placeholder="0" oninput="fmtT(this);update()" style="width:64px">
+          <span class="days-unit">€/Mo</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Outbound channels -->
+  <div class="slabel">Outbound-Kanäle</div>
+  <div class="cols3">
+
+    <div class="ch-card" style="background:#fff5f2;border:1px solid #f0997b">
+      <div class="ch-title" style="color:#712B13">Cold-Mails</div>
+      <div class="ch-field">
+        <div class="ch-field-label" style="color:#712B13">Neu gestartete Sequenzen / Tag</div>
+        <div class="ch-field-hint" style="color:#712B13">Anzahl neu in Sequenz gestarteter Kontakte pro Tag</div>
+        <div class="ch-input-row">
+          <input type="text" class="ch-input" id="m-vol" value="80" placeholder="0" oninput="fmtT(this);update()" style="border-color:#f0997b">
+          <span class="ch-unit" style="color:#712B13">/Tag</span>
+        </div>
+      </div>
+      <div class="ch-field">
+        <div class="ch-field-label" style="color:#712B13">Conv.-Rate zu Setting</div>
+        <div class="ch-input-row">
+          <input type="number" class="ch-input" id="m-conv" value="0.5" min="0" max="100" step="0.1" oninput="update()" style="border-color:#f0997b">
+          <span class="ch-unit" style="color:#712B13">%</span>
+        </div>
+      </div>
+      <div class="ch-result" style="color:#712B13;border-color:#f0997b" id="m-result">–</div>
+    </div>
+
+    <div class="ch-card" style="background:#eef5fd;border:1px solid #85b7eb">
+      <div class="ch-title" style="color:#0C447C">LinkedIn-DMs</div>
+      <div class="ch-field">
+        <div class="ch-field-label" style="color:#0C447C">Kontakte / Tag</div>
+        <div class="ch-input-row">
+          <input type="text" class="ch-input" id="l-vol" value="10" placeholder="0" oninput="fmtT(this);update()" style="border-color:#85b7eb">
+          <span class="ch-unit" style="color:#0C447C">/Tag</span>
+        </div>
+      </div>
+      <div class="ch-field">
+        <div class="ch-field-label" style="color:#0C447C">Conv.-Rate zu Setting</div>
+        <div class="ch-input-row">
+          <input type="number" class="ch-input" id="l-conv" value="1" min="0" max="100" step="0.5" oninput="update()" style="border-color:#85b7eb">
+          <span class="ch-unit" style="color:#0C447C">%</span>
+        </div>
+      </div>
+      <div class="ch-result" style="color:#0C447C;border-color:#85b7eb" id="l-result">–</div>
+    </div>
+
+    <div class="ch-card" style="background:#f0f8e8;border:1px solid #97c459">
+      <div class="ch-title" style="color:#27500A">Cold-Calls</div>
+      <div class="ch-field">
+        <div class="ch-field-label" style="color:#27500A">Gepitchte Entscheider / Tag</div>
+        <div class="ch-field-hint" style="color:#27500A">Nur tatsächlich erreichte &amp; gepitchte Entscheider zählen</div>
+        <div class="ch-input-row">
+          <input type="text" class="ch-input" id="cc-vol" value="10" placeholder="0" oninput="fmtT(this);update()" style="border-color:#97c459">
+          <span class="ch-unit" style="color:#27500A">/Tag</span>
+        </div>
+      </div>
+      <div class="ch-field">
+        <div class="ch-field-label" style="color:#27500A">Conv.-Rate zu Setting</div>
+        <div class="ch-input-row">
+          <input type="number" class="ch-input" id="cc-conv" value="5" min="0" max="100" step="1" oninput="update()" style="border-color:#97c459">
+          <span class="ch-unit" style="color:#27500A">%</span>
+        </div>
+      </div>
+      <div class="ch-result" style="color:#27500A;border-color:#97c459" id="cc-result">–</div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="cols2">
+    <div>
+      <div class="slabel">Funnel / Monat (Ist)</div>
+      <div class="funnel-wrap" id="funnel"></div>
+      <table class="conv-table">
+        <tr>
+          <td>Setting → Erstberatung</td>
+          <td><input type="range" min="10" max="95" step="5" value="55" id="c1" oninput="update()"></td>
+          <td id="v1">55%</td>
+        </tr>
+        <tr>
+          <td>Erstberatung → Konzeptberatung</td>
+          <td><input type="range" min="10" max="95" step="5" value="65" id="c2" oninput="update()"></td>
+          <td id="v2">65%</td>
+        </tr>
+        <tr>
+          <td>Konzeptberatung → Abschluss</td>
+          <td><input type="range" min="10" max="95" step="5" value="80" id="c3" oninput="update()"></td>
+          <td id="v3">80%</td>
+        </tr>
+      </table>
+    </div>
+    <div>
+      <div class="slabel">Erforderliche Schlagzahlen</div>
+      <div id="activities"></div>
+    </div>
+  </div>
+
+  <!-- MRR panel -->
+  <div class="mrr-panel">
+    <div class="mrr-box" style="background:#f7f6f3;border:2px solid #e0dfd8">
+      <div class="mrr-box-label" style="color:#777">Ziel MRR</div>
+      <div class="mrr-amount-row">
+        <input type="text" class="mrr-input-big" id="mrr" value="15.000" placeholder="0" oninput="fmtT(this);update()" style="color:#1a1a1a">
+        <span class="mrr-currency" style="color:#1a1a1a">€</span>
+      </div>
+      <div class="mrr-box-sub">pro Monat — trage dein Ziel ein</div>
+    </div>
+    <div class="mrr-box" id="prognose-box" style="background:#f7f6f3;border:2px solid #e0dfd8;transition:background .4s,border-color .4s">
+      <div class="mrr-box-label" id="prognose-label" style="color:#777">Prognose MRR</div>
+      <div class="mrr-box-val" id="prognose-val" style="transition:color .4s;color:#1a1a1a">–</div>
+      <div id="mrr-gap-badge"></div>
+      <div class="mrr-box-sub">basierend auf deinen Aktivitäten</div>
+    </div>
+  </div>
+
+  <div class="insight" id="insight"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'kp_kalkulator_v10';
+
+const DEFAULTS = {
+  mitarbeiter:15, einh_ma:50, grundprov:8.10, erfolgsprov:3.25,
+  ggf_anz:1, ggf_einh:550, ggf_quote:30,
+  arbeitstage:20, bonus:500, mrr:15000,
+  'm-vol':80, 'm-conv':0.5,
+  'l-vol':10, 'l-conv':1,
+  'cc-vol':10, 'cc-conv':5,
+  c1:55, c2:65, c3:80,
+};
+
+const THOU_IDS  = ['mitarbeiter','arbeitstage','bonus','mrr','m-vol','l-vol','cc-vol'];
+const INPUT_IDS = ['mitarbeiter','einh_ma','grundprov','erfolgsprov',
+                   'ggf_anz','ggf_einh','ggf_quote',
+                   'arbeitstage','bonus','mrr',
+                   'm-vol','m-conv','l-vol','l-conv','cc-vol','cc-conv',
+                   'c1','c2','c3'];
+
+const STAGES = [
+  {label:"Setting-Calls",     color:"#fff3e0",tc:"#633806",bc:"#f9a825"},
+  {label:"Erstberatungen",    color:"#fff8e1",tc:"#412402",bc:"#ffc107"},
+  {label:"Konzeptberatungen", color:"#e8f5e9",tc:"#04342C",bc:"#43a047"},
+  {label:"Abschlüsse",        color:"#c8e6c9",tc:"#1b5e20",bc:"#2e7d32"},
+];
+
+function fmtT(el){
+  const pos=el.selectionStart,old=el.value.length;
+  const n=parseInt(el.value.replace(/[^\d]/g,''))||0;
+  el.value=n>0?n.toLocaleString('de-DE'):'';
+  const np=Math.max(0,pos+(el.value.length-old));
+  try{el.setSelectionRange(np,np);}catch(e){}
+}
+function val(id){
+  const el=document.getElementById(id);if(!el)return 0;
+  if(el.type==='number')return parseFloat(el.value)||0;
+  return parseFloat(el.value.replace(/\./g,'').replace(',','.'))||0;
+}
+function int(id){
+  const el=document.getElementById(id);if(!el)return 0;
+  if(el.type==='number')return parseInt(el.value)||0;
+  return parseInt(el.value.replace(/\./g,''))||0;
+}
+function fmt(n,d=0){return n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtE(n){return Math.round(n).toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});}
+function fmtD(n){return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function formatAllThousands(){THOU_IDS.forEach(id=>{const el=document.getElementById(id);if(el)fmtT(el);});}
+
+function save(){
+  const d={};INPUT_IDS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch(e){}
+}
+function loadSaved(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+    const d=JSON.parse(raw);
+    INPUT_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&d[id]!==undefined)el.value=d[id];});
+    formatAllThousands();
+  }catch(e){}
+}
+function resetAll(){
+  if(!confirm('Alle Werte auf Standard zurücksetzen?'))return;
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  INPUT_IDS.forEach(id=>{const el=document.getElementById(id);if(el)el.value=DEFAULTS[id];});
+  formatAllThousands();update();
+}
+function reqStyle(req,act){
+  if(req<=0)return{bg:'#f7f6f3',tc:'#b0afaa'};
+  const r=act/req;
+  if(r>=1)return{bg:'#c8e6c9',tc:'#1b5e20'};
+  if(r>=0.75)return{bg:'#fff9c4',tc:'#f57f17'};
+  return{bg:'#ffcdd2',tc:'#c62828'};
+}
+
+function update(){
+  const mitarbeiter=val('mitarbeiter'),einh_ma=val('einh_ma');
+  const grundprov=val('grundprov'),erfolgsprov=val('erfolgsprov');
+  const betriebRev=mitarbeiter*einh_ma*grundprov+erfolgsprov;
+
+  const ggf_anz=val('ggf_anz'),ggf_einh=val('ggf_einh'),ggf_quote=val('ggf_quote')/100;
+  const ggfRev=ggf_anz*ggf_einh*grundprov+erfolgsprov;
+  const ggfAnteil=ggf_quote*ggfRev;
+  const avgRev=betriebRev+ggfAnteil;
+
+  document.getElementById('betrieb-rev').textContent=fmtE(betriebRev);
+  document.getElementById('ggf-rev').textContent=fmtE(ggfRev);
+  document.getElementById('ggf-anteil').textContent='→ +'+fmtE(ggfAnteil)+' im Ø';
+  document.getElementById('avg-rev').textContent=fmtE(avgRev);
+  document.getElementById('rev-breakdown').textContent=fmtE(betriebRev)+' Betrieb + '+fmtE(ggfAnteil)+' GGF-Anteil';
+  document.getElementById('ggf_grundprov_val').textContent=fmtD(grundprov);
+  document.getElementById('ggf_erfolgsprov_val').textContent=fmtD(erfolgsprov);
+
+  const D=Math.max(1,int('arbeitstage')),mrr=val('mrr'),bonus=val('bonus');
+  const mVol=val('m-vol'),lVol=val('l-vol'),ccVol=val('cc-vol');
+  const mConv=val('m-conv')/100,lConv=val('l-conv')/100,ccConv=val('cc-conv')/100;
+  const mMo=mVol*D,lMo=lVol*D,ccMo=ccVol*D;
+  const mSet=mMo*mConv,lSet=lMo*lConv,ccSet=ccMo*ccConv;
+  const totalSettings=mSet+lSet+ccSet;
+
+  document.getElementById('m-result').textContent=fmt(mMo)+' Seq./Mo → '+fmt(mSet,1)+' Settings';
+  document.getElementById('l-result').textContent=fmt(lMo)+' Kont./Mo → '+fmt(lSet,1)+' Settings';
+  document.getElementById('cc-result').textContent=fmt(ccMo)+' Entsch./Mo → '+fmt(ccSet,1)+' Settings';
+
+  const c1=val('c1')/100,c2=val('c2')/100,c3=val('c3')/100;
+  document.getElementById('v1').textContent=val('c1')+'%';
+  document.getElementById('v2').textContent=val('c2')+'%';
+  document.getElementById('v3').textContent=val('c3')+'%';
+
+  const istErst=totalSettings*c1,istKonzept=istErst*c2,istClosed=istKonzept*c3;
+  const projMRR=istClosed*avgRev+bonus;
+
+  const nums=[totalSettings,istErst,istKonzept,istClosed];
+  const maxN=Math.max(totalSettings,1);
+  const funnel=document.getElementById('funnel');
+  funnel.innerHTML='';
+  STAGES.forEach((s,i)=>{
+    const pctW=Math.max(18,Math.round((nums[i]/maxN)*100));
+    const cL=[val('c1')+'%',val('c2')+'%',val('c3')+'%',''];
+    funnel.innerHTML+=`<div class="funnel-stage">
+      <div class="funnel-bar-wrap">
+        <div class="funnel-bar" style="width:${pctW}%;background:${s.color};border:1px solid ${s.bc}">
+          <span class="funnel-label" style="color:${s.tc}">${s.label}</span>
+          <span class="funnel-num" style="color:${s.tc}">${fmt(nums[i],1)}</span>
+        </div>
+      </div>
+      <span class="funnel-conv">${i<3?'→ '+cL[i]:''}</span>
+    </div>`;
+  });
+
+  const totalVol=mVol+lVol+ccVol;
+  const blended=totalVol>0?(mVol*mConv+lVol*lConv+ccVol*ccConv)/totalVol:0;
+  let rMD=0,rLD=0,rCCD=0,rSet=0,rErst=0,rKon=0;
+  const mrrFromComm=Math.max(0,mrr-bonus);
+  const ok=mrr>0&&avgRev>0&&c1>0&&c2>0&&c3>0&&blended>0;
+  if(ok){
+    rKon=mrrFromComm/avgRev/c3;rErst=rKon/c2;rSet=rErst/c1;
+    const rTot=rSet/blended;
+    rMD=totalVol>0?(rTot*(mVol/totalVol))/D:0;
+    rLD=totalVol>0?(rTot*(lVol/totalVol))/D:0;
+    rCCD=totalVol>0?(rTot*(ccVol/totalVol))/D:0;
+  }
+
+  const actEl=document.getElementById('activities');
+  actEl.innerHTML='';
+  const noT=!ok;
+
+  function rCard(title,rV,aV,rLbl,aLbl,bg,tc,bc){
+    const s=noT?{bg:'#f7f6f3',tc:'#b0afaa'}:reqStyle(rV,aV);
+    const badge=noT?'–':rLbl;
+    const cmp=noT?'Ziel MRR eintragen':aV>=rV?`✓ ${aLbl} (ausreichend)`:`${aLbl} — ${fmt(rV-aV,1)} fehlen`;
+    const cTc=noT?'#b0afaa':aV>=rV?'#2e7d32':'#c62828';
+    actEl.innerHTML+=`<div class="req-card" style="background:${bg};border-color:${bc}">
+      <div class="req-header"><span class="req-title" style="color:${tc}">${title}</span>
+      <span class="req-badge" style="background:${s.bg};color:${s.tc}">${badge}</span></div>
+      <div class="req-compare" style="color:${cTc};border-color:${bc}">${cmp}</div></div>`;
+  }
+  function rCardW(title,rV,aV,bg,tc,bc){
+    const s=noT?{bg:'#f7f6f3',tc:'#b0afaa'}:reqStyle(rV,aV);
+    const badge=noT?'–':fmt(rV/4,1)+'/Wo';
+    const act=fmt(aV/4,1)+'/Wo';
+    const cmp=noT?'Ziel MRR eintragen':aV>=rV?`✓ ${act} (ausreichend)`:`${act} — ${fmt((rV-aV)/4,1)}/Wo fehlen`;
+    const cTc=noT?'#b0afaa':aV>=rV?'#2e7d32':'#c62828';
+    actEl.innerHTML+=`<div class="req-card" style="background:${bg};border-color:${bc}">
+      <div class="req-header"><span class="req-title" style="color:${tc}">${title}</span>
+      <span class="req-badge" style="background:${s.bg};color:${s.tc}">${badge}</span></div>
+      <div class="req-compare" style="color:${cTc};border-color:${bc}">${cmp}</div></div>`;
+  }
+
+  rCard('Cold-Mails',  rMD, mVol, fmt(rMD,1)+'/Tag', fmt(mVol)+'/Tag', '#fff5f2','#712B13','#f0997b');
+  rCard('LinkedIn-DMs',rLD, lVol, fmt(rLD,1)+'/Tag', fmt(lVol)+'/Tag', '#eef5fd','#0C447C','#85b7eb');
+  rCard('Cold-Calls',  rCCD,ccVol,fmt(rCCD,1)+'/Tag',fmt(ccVol)+'/Tag','#f0f8e8','#27500A','#97c459');
+  rCardW('Setting-Calls',     rSet, totalSettings,'#fff3e0','#633806','#f9a825');
+  rCardW('Erstberatungen',    rErst,istErst,       '#fff8e1','#412402','#ffc107');
+  rCardW('Konzeptberatungen', rKon, istKonzept,    '#e8f5e9','#04342C','#43a047');
+
+  const pct=mrr>0?projMRR/mrr:1;
+  let bg,border,tc,bbg,btc,btxt;
+  if(pct>=1){bg='#e8f5e9';border='#4caf50';tc='#1b5e20';bbg='#c8e6c9';btc='#1b5e20';btxt='+'+fmtE(projMRR-mrr)+' über Ziel';}
+  else if(pct>=0.85){bg='#fffde7';border='#fdd835';tc='#f57f17';bbg='#fff9c4';btc='#f57f17';btxt=fmtE(projMRR-mrr)+' unter Ziel';}
+  else if(pct>=0.65){bg='#fff3e0';border='#ff9800';tc='#e65100';bbg='#ffe0b2';btc='#bf360c';btxt=fmtE(projMRR-mrr)+' unter Ziel';}
+  else{bg='#ffebee';border='#ef5350';tc='#b71c1c';bbg='#ffcdd2';btc='#b71c1c';btxt=mrr>0?fmtE(projMRR-mrr)+' unter Ziel':'–';}
+
+  const box=document.getElementById('prognose-box'),valEl=document.getElementById('prognose-val');
+  box.style.background=bg;box.style.borderColor=border;
+  valEl.style.color=tc;valEl.textContent=fmtE(projMRR);
+  document.getElementById('prognose-label').style.color=tc;
+  document.getElementById('mrr-gap-badge').innerHTML=mrr>0
+    ?`<span class="mrr-gap-badge" style="background:${bbg};color:${btc}">${btxt}</span>`:'';
+
+  const totalC=mMo+lMo+ccMo,blPct=totalC>0?(mSet+lSet+ccSet)/totalC*100:0;
+  const nC=avgRev>0&&mrrFromComm>0?mrrFromComm/avgRev:0;
+  const best=ccConv>=lConv&&ccConv>=mConv?'Cold-Calls':lConv>=mConv?'LinkedIn-DMs':'Cold-Mails';
+  document.getElementById('insight').innerHTML=
+    `<strong>${fmt(totalSettings,1)} Settings (Ist)</strong> → <strong>${fmt(istErst,1)} Erstber.</strong> → <strong>${fmt(istKonzept,1)} Konzeptber.</strong> → <strong>${fmt(istClosed,1)} Abschlüsse/Mo</strong>`+
+    (mrr>0?` &nbsp;·&nbsp; Ziel: <strong>${fmt(nC,1)}</strong> Abschlüsse (nach Bonus)`:'')+
+    ` &nbsp;·&nbsp; Ø/Kunde: <strong>${fmtE(avgRev)}</strong>`+
+    (bonus>0?` &nbsp;·&nbsp; Bonus: <strong>${fmtE(bonus)}</strong>`:'')+
+    ` &nbsp;·&nbsp; Blended: <strong>${fmt(blPct,1)}%</strong> &nbsp;·&nbsp; Stärkster: <strong>${best}</strong>`;
+
+  save();
+}
+
+loadSaved();
+update();
+</script>
+</body>
+</html>
